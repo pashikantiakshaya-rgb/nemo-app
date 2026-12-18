@@ -1,0 +1,1 @@
+{"expo":{"name":"Nemo","slug":"nemo-ai","version":"1.0.0","orientation":"portrait","userInterfaceStyle":"light","android":{"package":"com.nemo.financeapp"},"ios":{"bundleIdentifier":"com.nemo.financeapp"},"plugins":["expo-notifications"]}}
