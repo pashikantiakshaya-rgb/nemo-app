@@ -13,8 +13,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          if [ ! -d nemo-hackathon ]; then
-            unzip -q nemo-hackathon.zip
+          if [ ! -d nemo2-hackathon ]; then
+            unzip -q nemo2-hackathon.zip
             git config user.name github-actions
             git config user.email actions@github.com
             git add nemo-hackathon
