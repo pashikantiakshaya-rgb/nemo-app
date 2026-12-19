@@ -1,29 +1,12 @@
-name: Setup and build APK
+name: Build APK
 on:
   workflow_dispatch:
     inputs:
       api_url:
-        description: "Backend URL (leave empty the first time)"
-        required: false
-permissions:
-  contents: write
+        description: "Backend URL"
+        required: true
 jobs:
-  unzip:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: |
-          if [ ! -d nemo2-hackathon ]; then
-            unzip -q nemo2-hackathon.zip
-            git config user.name github-actions
-            git config user.email actions@github.com
-            git add nemo-hackathon
-            git commit -m "Unzip project"
-            git push
-          fi
   apk:
-    needs: unzip
-    if: ${{ inputs.api_url != '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
