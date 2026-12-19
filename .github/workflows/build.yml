@@ -1,7 +1,10 @@
-name: Build APK
+name: Build APK from zip
 on:
   workflow_dispatch:
     inputs:
+      zip_name:
+        description: "Zip file name in the repo, e.g. fixed.zip"
+        required: true
       api_url:
         description: "Backend URL"
         required: true
@@ -17,15 +20,27 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - run: echo "export const API_URL = '${{ inputs.api_url }}';" > nemo-hackathon/frontend/src/config.js
-      - working-directory: nemo-hackathon/frontend
+      - name: Unzip and find the app
+        run: |
+          mkdir work
+          unzip -q "${{ inputs.zip_name }}" -d work
+          APP=$(dirname "$(find work -name app.json -not -path '*/node_modules/*' | head -1)")
+          echo "APP=$APP" >> $GITHUB_ENV
+          echo "Found app at $APP"
+      - name: Set backend URL
+        run: |
+          mkdir -p "$APP/src"
+          echo "export const API_URL = '${{ inputs.api_url }}';" > "$APP/src/config.js"
+      - name: Install and prepare
+        working-directory: ${{ env.APP }}
         run: |
           npm install
           npx expo install --fix
           npx expo prebuild -p android --no-install
-      - working-directory: nemo-hackathon/frontend/android
+      - name: Build APK
+        working-directory: ${{ env.APP }}/android
         run: ./gradlew assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: nemo-apk
-          path: nemo-hackathon/frontend/android/app/build/outputs/apk/release/*.apk
+          path: ${{ env.APP }}/android/app/build/outputs/apk/release/*.apk
